@@ -38,7 +38,7 @@ export function useRemoveCartItem() {
   });
 }
 
-export function useCheckout({ onSuccess, onInsufficientBalance } = {}) {
+export function useCheckout({ onSuccess, onInsufficientBalance, onOtherError } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (cartItemIds) => checkout(cartItemIds),
@@ -49,7 +49,9 @@ export function useCheckout({ onSuccess, onInsufficientBalance } = {}) {
       onSuccess?.(order);
     },
     onError: (err) => {
-      if (err.response?.status === 400) onInsufficientBalance?.();
+      // 400이라고 모두 잔액 부족은 아님 (중복 상품, 잘못된 주문 등도 400) → 서버가 준 code로만 판단
+      if (err.response?.data?.code === 'INSUFFICIENT_BALANCE') onInsufficientBalance?.();
+      else onOtherError?.(err);
     },
   });
 }

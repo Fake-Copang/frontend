@@ -1,8 +1,8 @@
 import axios from 'axios';
+import { USE_BACKEND as BACKEND } from '../config';
 
-// true: 우리 Spring Boot 백엔드(/api/products) 사용 / false: DummyJSON 직접 호출
-// 백엔드 DB에 imageUrl, category, tags가 채워진 뒤에 true로 바꾸면 됨
-const USE_BACKEND = false;
+// true: 우리 Spring Boot 백엔드(/api/products) / false: DummyJSON 직접 호출 (스위치는 config.js)
+const USE_BACKEND = BACKEND.products;
 
 const DUMMY_BASE = 'https://dummyjson.com';
 const USD_TO_KRW = 1300; // DummyJSON 가격은 달러라서 화면에서 '원'처럼 보이게 환산

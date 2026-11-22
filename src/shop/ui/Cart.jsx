@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useCart, useUpdateCartItemQuantity, useRemoveCartItem, useCheckout } from '../hooks/useCart';
 import CartItemRow from './CartItemRow';
+import { SHOW_CHARGE } from '../config';
 import './Cart.css';
 
 export default function Cart({ onOrderComplete, onGoWallet } = {}) {
@@ -9,6 +10,7 @@ export default function Cart({ onOrderComplete, onGoWallet } = {}) {
   const { mutate: removeItem } = useRemoveCartItem();
   const [selectedIds, setSelectedIds] = useState([]);
   const [showChargeModal, setShowChargeModal] = useState(false);
+  const [checkoutError, setCheckoutError] = useState(null);
 
   // 장바구니가 로드되면 기본적으로 전체 선택 상태로 시작
   useEffect(() => {
@@ -21,6 +23,7 @@ export default function Cart({ onOrderComplete, onGoWallet } = {}) {
       else alert('결제가 완료됐어요. 곧 배송 상태를 확인할 수 있어요.');
     },
     onInsufficientBalance: () => setShowChargeModal(true),
+    onOtherError: () => setCheckoutError('결제에 실패했어요. 잠시 후 다시 시도해주세요.'),
   });
 
   const selectedItems = useMemo(
@@ -40,12 +43,14 @@ export default function Cart({ onOrderComplete, onGoWallet } = {}) {
 
   function handleCheckoutSelected() {
     if (selectedIds.length === 0) return;
+    setCheckoutError(null);
     runCheckout(selectedIds);
   }
 
   function handleCheckoutAll() {
     const allIds = (cartItems ?? []).map((item) => item.id);
     if (allIds.length === 0) return;
+    setCheckoutError(null);
     runCheckout(allIds);
   }
 
@@ -95,6 +100,7 @@ export default function Cart({ onOrderComplete, onGoWallet } = {}) {
       </div>
 
       {isCheckingOut && <p className="cart-page__status">결제 처리 중이에요...</p>}
+      {checkoutError && <p className="cart-page__status">{checkoutError}</p>}
 
       {showChargeModal && (
         <div className="cart-page__modal-backdrop" onClick={() => setShowChargeModal(false)}>
@@ -108,7 +114,7 @@ export default function Cart({ onOrderComplete, onGoWallet } = {}) {
                 onGoWallet?.();
               }}
             >
-              잔액 충전하러 가기
+              {SHOW_CHARGE ? '잔액 충전하러 가기' : '출석체크하러 가기'}
             </button>
           </div>
         </div>

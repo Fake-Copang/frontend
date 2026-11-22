@@ -1,11 +1,9 @@
 import axios from 'axios';
 import { readOrders } from './mockDb';
+import { USE_BACKEND, CURRENT_USER_ID } from '../config';
 import { getDeliveryStatus } from '../lib/orderUtils';
 
-// 주문 생성은 cart.js의 결제(checkout)에서 처리. 여기는 주문 내역 조회만 담당.
-const USE_MOCK = true;
-
-const CURRENT_USER_ID = 1; // TODO: 로그인이 붙으면 실제 사용자 id로 교체
+// 주문 생성은 cart.js의 결제(checkout)에서 처리. 여기는 주문 내역 조회만 담당. (스위치는 config.js)
 const apiClient = axios.create({ baseURL: '/api' });
 
 // 백엔드: GET /api/orders?userId=1
@@ -19,4 +17,4 @@ async function mockFetchOrders() {
   return readOrders().map((order) => ({ ...order, status: getDeliveryStatus(order) }));
 }
 
-export const fetchOrders = USE_MOCK ? mockFetchOrders : realFetchOrders;
+export const fetchOrders = USE_BACKEND.orders ? realFetchOrders : mockFetchOrders;

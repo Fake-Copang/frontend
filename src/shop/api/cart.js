@@ -1,6 +1,5 @@
 import axios from 'axios';
 import {
-  MOCK_USER_ID,
   readCart,
   writeCart,
   readBalance,
@@ -8,18 +7,17 @@ import {
   readOrders,
   writeOrders,
 } from './mockDb';
+import { USE_BACKEND, CURRENT_USER_ID } from '../config';
 
 /*
- * 장바구니는 DB에 저장하지 않고 이 브라우저(localStorage)에만 저장한다. (팀 결정)
+ * 장바구니는 DB에 저장하지 않고 이 브라우저(localStorage)에만 저장한다. 
  * 서버와 통신하는 건 '결제(checkout)'뿐이다.
  *
- * USE_MOCK_CHECKOUT = true  : 결제도 브라우저 안에서만 처리 (잔액 차감 + 주문 생성을 흉내)
- * USE_MOCK_CHECKOUT = false : 백엔드 POST /api/orders로 주문 생성
- *   - 아직 백엔드에 지갑 API가 없어서 잔액 차감/부족 검사는 되지 않음 (TODO)
+ * 결제 방식은 config.js의 USE_BACKEND.checkout으로 전환한다.
+ *   false : 브라우저 안에서만 처리 (잔액 차감 + 주문 생성을 흉내)
+ *   true  : 백엔드 POST /api/orders로 주문 생성. 잔액 차감/부족 검사는 서버가 한다.
+ *           잔액이 부족하면 서버가 400 + { "code": "INSUFFICIENT_BALANCE" }를 내려주기로 요청해 둠.
  */
-const USE_MOCK_CHECKOUT = true;
-
-const CURRENT_USER_ID = MOCK_USER_ID; // TODO: 로그인이 붙으면 실제 사용자 id로 교체
 const apiClient = axios.create({ baseURL: '/api' });
 
 /* ---------------- 장바구니 (항상 로컬) ---------------- */
@@ -78,7 +76,7 @@ async function mockCheckout(cartItemIds) {
 
   if (totalPrice > balance) {
     const err = new Error('잔액 부족');
-    err.response = { status: 400 }; // useCheckout의 잔액 부족 분기와 같은 형태
+    err.response = { status: 400, data: { code: 'INSUFFICIENT_BALANCE' } }; // 서버가 주기로 한 응답과 같은 형태
     throw err;
   }
 
@@ -116,4 +114,4 @@ async function realCheckout(cartItemIds) {
   return data;
 }
 
-export const checkout = USE_MOCK_CHECKOUT ? mockCheckout : realCheckout;
+export const checkout = USE_BACKEND.checkout ? realCheckout : mockCheckout;

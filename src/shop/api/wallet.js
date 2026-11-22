@@ -7,28 +7,33 @@ import {
   writeLastCheckIn,
   todayKey,
 } from './mockDb';
+import { USE_BACKEND, CURRENT_USER_ID } from '../config';
 
 export { DAILY_GRANT };
 
-// 백엔드에 지갑(User) API가 아직 없어서 mock 사용 중
-const USE_MOCK = true;
-
 const apiClient = axios.create({ baseURL: '/api' });
 
-/* ---------------- 실제 API (TODO: 백엔드 명세가 정해지면 경로/응답 맞추기) ---------------- */
+/* ---------------- 실제 API (팀원에게 요청한 명세 기준) ---------------- */
 
+// GET /api/wallet?userId=1 → { balance, checkedInToday }
 async function realFetchWallet() {
-  const { data } = await apiClient.get('/wallet'); // 예상 응답: { balance, checkedInToday }
+  const { data } = await apiClient.get('/wallet', { params: { userId: CURRENT_USER_ID } });
   return data;
 }
 
+// POST /api/wallet/check-in?userId=1 → { balance, checkedInToday } (이미 받았으면 409)
 async function realCheckIn() {
-  const { data } = await apiClient.post('/wallet/check-in');
+  const { data } = await apiClient.post('/wallet/check-in', null, {
+    params: { userId: CURRENT_USER_ID },
+  });
   return data;
 }
 
+// 충전 API는 아직 팀에서 정하지 않음 (보류). 정해지면 경로/응답을 맞출 것. 서버에 없으면 config.js의 SHOW_CHARGE를 false로.
 async function realChargeWallet(amount) {
-  const { data } = await apiClient.post('/wallet/charge', { amount });
+  const { data } = await apiClient.post('/wallet/charge', { amount }, {
+    params: { userId: CURRENT_USER_ID },
+  });
   return data;
 }
 
@@ -66,6 +71,6 @@ async function mockChargeWallet(amount) {
   return mockFetchWallet();
 }
 
-export const fetchWallet = USE_MOCK ? mockFetchWallet : realFetchWallet;
-export const checkIn = USE_MOCK ? mockCheckIn : realCheckIn;
-export const chargeWallet = USE_MOCK ? mockChargeWallet : realChargeWallet;
+export const fetchWallet = USE_BACKEND.wallet ? realFetchWallet : mockFetchWallet;
+export const checkIn = USE_BACKEND.wallet ? realCheckIn : mockCheckIn;
+export const chargeWallet = USE_BACKEND.wallet ? realChargeWallet : mockChargeWallet;
