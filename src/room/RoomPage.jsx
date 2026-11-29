@@ -26,7 +26,7 @@ export default function RoomPage({ backHref = '/', onBack }) {
     return (
       <div className="room-page room-page--center">
         <p>{error}</p>
-        <button type="button" className="btn btn--outline" onClick={load}>
+        <button type="button" className="room-btn room-btn--outline" onClick={load}>
           다시 불러오기
         </button>
       </div>

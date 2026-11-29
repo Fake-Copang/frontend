@@ -15,7 +15,7 @@ export default function TopBar() {
           <h1 className="topbar__title">내 방</h1>
           <span className="pill">배치 완료</span>
         </div>
-        <button type="button" className="btn btn--primary" onClick={enterEdit}>
+        <button type="button" className="room-btn room-btn--primary" onClick={enterEdit}>
           <PenIcon />
           배치하기
         </button>
@@ -35,10 +35,10 @@ export default function TopBar() {
         <span className="pill pill--accent">배치 중</span>
       </div>
       <div className="topbar__group">
-        <button type="button" className="btn btn--outline" onClick={requestExit}>
+        <button type="button" className="room-btn room-btn--outline" onClick={requestExit}>
           나가기
         </button>
-        <button type="button" className="btn btn--primary" onClick={save} disabled={saving}>
+        <button type="button" className="room-btn room-btn--primary" onClick={save} disabled={saving}>
           <CheckIcon />
           {saving ? '저장 중…' : '저장'}
         </button>
