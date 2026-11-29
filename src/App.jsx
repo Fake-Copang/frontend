@@ -4,6 +4,7 @@ import Cart from './shop/ui/Cart';
 import Orders from './shop/ui/Orders';
 import MyWallet from './shop/ui/MyWallet';
 import { useWallet } from './shop/hooks/useWallet';
+import RoomPage from './room/RoomPage';
 import './App.css';
 
 const TABS = [
@@ -11,12 +12,15 @@ const TABS = [
   { key: 'cart', label: '장바구니' },
   { key: 'orders', label: '주문 내역' },
   { key: 'wallet', label: '내 지갑' },
+  { key: 'room', label: '내 방' },
 ];
 
 export default function App() {
   // TODO: react-router-dom 세팅되면 이 탭 전환 대신 라우트로 교체
   const [page, setPage] = useState('products');
   const { data: wallet } = useWallet();
+
+  if (page === 'room') return <RoomPage onBack={() => setPage('products')} />;
 
   return (
     <div>
