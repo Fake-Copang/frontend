@@ -109,7 +109,7 @@ export default function Sidebar({ backHref, onBack }) {
         <p className="sidebar__hint">미배치 상품을 오른쪽 방으로 드래그해서 놓으세요. 목록은 마우스 휠로 스크롤돼요.</p>
       ) : (
         <div className="sidebar__foot">
-          <a className="btn btn--outline btn--block" href={backHref} onClick={(e) => { if (onBack) { e.preventDefault(); onBack() } }}>
+          <a className="room-btn room-btn--outline room-btn--block" href={backHref} onClick={(e) => { if (onBack) { e.preventDefault(); onBack() } }}>
             <BackIcon />
             상품 주문 화면으로 돌아가기
           </a>

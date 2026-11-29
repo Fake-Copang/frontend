@@ -1,4 +1,5 @@
 const API_URL = import.meta.env.VITE_API_URL
+const USER_ID = 1
 const model = (file) => `${import.meta.env.BASE_URL}models/${file}.glb`
 
 const MOCK_ITEMS = [
@@ -40,22 +41,25 @@ const toCells = (cm, unit) => (cm > 0 ? Math.ceil(cm / unit) : 1)
 
 function normalizeItem(raw) {
   const kind = raw.kind ?? 'floor'
+  const sizeX = raw.sizeX ?? raw.size_x
+  const sizeY = raw.sizeY ?? raw.size_y
+  const sizeZ = raw.sizeZ ?? raw.size_z
   const item = {
     id: String(raw.id),
     name: raw.name,
     kind,
-    w: raw.w ?? toCells(raw.size_x, CELL_CM),
+    w: raw.w ?? toCells(sizeX, CELL_CM),
     color: raw.color ?? DEFAULT_COLOR,
-    image: raw.image ?? raw.image_url ?? null,
-    model: raw.model ?? raw.model_url ?? null,
-    surface: raw.surface ?? raw.is_surface ?? false,
+    image: raw.image ?? raw.imageUrl ?? raw.image_url ?? null,
+    model: raw.model ?? raw.modelUrl ?? raw.model_url ?? null,
+    surface: raw.surface ?? raw.isSurface ?? raw.is_surface ?? false,
     stackable: raw.stackable ?? false,
   }
   if (kind === 'wall') {
-    item.h = raw.h ?? toCells(raw.size_y, ROW_CM)
+    item.h = raw.h ?? toCells(sizeY, ROW_CM)
   } else {
-    item.d = raw.d ?? toCells(raw.size_z, CELL_CM)
-    item.height = raw.height ?? (raw.size_y > 0 ? raw.size_y / CELL_CM : 1)
+    item.d = raw.d ?? toCells(sizeZ, CELL_CM)
+    item.height = raw.height ?? (sizeY > 0 ? sizeY / CELL_CM : 1)
   }
   return item
 }
@@ -83,7 +87,7 @@ export async function fetchRoom() {
     await wait(300)
     return { room: { version: mockVersion }, items: MOCK_ITEMS.map(normalizeItem), placements: structuredClone(mockSaved) }
   }
-  const res = await fetch(`${API_URL}/room`, {
+  const res = await fetch(`${API_URL}/room?userId=${USER_ID}`, {
     credentials: 'include',
     headers: { 'ngrok-skip-browser-warning': 'true' },
   })
@@ -102,7 +106,7 @@ export async function saveRoom(placements, version) {
     mockVersion += 1
     return { version: mockVersion }
   }
-  const res = await fetch(`${API_URL}/room/placements`, {
+  const res = await fetch(`${API_URL}/room/placements?userId=${USER_ID}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
     credentials: 'include',

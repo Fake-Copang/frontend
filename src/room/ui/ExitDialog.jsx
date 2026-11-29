@@ -22,10 +22,10 @@ export default function ExitDialog() {
         <h2 id="exit-title">저장하지 않고 나갈까요?</h2>
         <p>배치 중에 바꾼 내용이 모두 사라지고, 마지막으로 저장한 배치로 돌아가요.</p>
         <div className="dialog__actions">
-          <button ref={stayRef} type="button" className="btn btn--outline" onClick={closeExit}>
+          <button ref={stayRef} type="button" className="room-btn room-btn--outline" onClick={closeExit}>
             계속 배치하기
           </button>
-          <button type="button" className="btn btn--danger" onClick={exitEdit}>
+          <button type="button" className="room-btn room-btn--danger" onClick={exitEdit}>
             저장 안 하고 나가기
           </button>
         </div>
