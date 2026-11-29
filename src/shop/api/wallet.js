@@ -1,4 +1,3 @@
-import axios from 'axios';
 import {
   DAILY_GRANT,
   readBalance,
@@ -8,12 +7,11 @@ import {
   todayKey,
 } from './mockDb';
 import { USE_BACKEND, CURRENT_USER_ID } from '../config';
+import { apiClient } from './http';
 
 export { DAILY_GRANT };
 
-const apiClient = axios.create({ baseURL: '/api' });
-
-/* ---------------- 실제 API (팀원에게 요청한 명세 기준) ---------------- */
+/* ---------------- 실제 API (백엔드 명세 기준, 로그인이 없어서 userId=1 고정) ---------------- */
 
 // GET /api/wallet?userId=1 → { balance, checkedInToday }
 async function realFetchWallet() {
@@ -21,7 +19,7 @@ async function realFetchWallet() {
   return data;
 }
 
-// POST /api/wallet/check-in?userId=1 → { balance, checkedInToday } (이미 받았으면 409)
+// POST /api/wallet/check-in?userId=1 → { balance, checkedInToday }, 출석 보상 100,000원 (이미 받았으면 409)
 async function realCheckIn() {
   const { data } = await apiClient.post('/wallet/check-in', null, {
     params: { userId: CURRENT_USER_ID },
@@ -29,7 +27,7 @@ async function realCheckIn() {
   return data;
 }
 
-// 충전 API는 아직 팀에서 정하지 않음 (보류). 정해지면 경로/응답을 맞출 것. 서버에 없으면 config.js의 SHOW_CHARGE를 false로.
+// 백엔드에 충전 API가 없어서 화면에서 숨겨 둠(config.js의 SHOW_CHARGE=false). 충전을 다시 쓰게 되면 경로/응답을 맞출 것.
 async function realChargeWallet(amount) {
   const { data } = await apiClient.post('/wallet/charge', { amount }, {
     params: { userId: CURRENT_USER_ID },

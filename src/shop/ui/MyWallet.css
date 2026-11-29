@@ -108,6 +108,12 @@
   cursor: default;
 }
 
+.wallet-card__error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #c2410c;
+}
+
 .savings__main {
   margin: 4px 0;
   font-size: 18px;

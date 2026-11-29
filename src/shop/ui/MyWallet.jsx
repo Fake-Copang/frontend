@@ -43,7 +43,7 @@ function SavingsCard({ orders }) {
 export default function MyWallet() {
   const { data: wallet, isLoading, isError } = useWallet();
   const { data: orders } = useOrders();
-  const { mutate: runCheckIn, isPending: isCheckingIn } = useCheckIn();
+  const { mutate: runCheckIn, isPending: isCheckingIn, error: checkInError } = useCheckIn();
   const { mutate: runCharge, isPending: isCharging } = useChargeWallet();
 
   if (isLoading) return <div className="wallet-page"><p className="wallet-page__status">불러오는 중이에요...</p></div>;
@@ -71,6 +71,13 @@ export default function MyWallet() {
         >
           {wallet.checkedInToday ? '오늘은 이미 받았어요' : `출석체크하고 ${DAILY_GRANT.toLocaleString()}원 받기`}
         </button>
+        {checkInError && (
+          <p className="wallet-card__error">
+            {checkInError.response?.status === 409
+              ? '오늘은 이미 출석체크를 했어요.'
+              : '출석체크에 실패했어요. 잠시 후 다시 시도해주세요.'}
+          </p>
+        )}
       </section>
 
       {SHOW_CHARGE && (

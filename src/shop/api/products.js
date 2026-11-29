@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { USE_BACKEND as BACKEND } from '../config';
+import { apiClient as backendClient } from './http';
 
 // true: 우리 Spring Boot 백엔드(/api/products) / false: DummyJSON 직접 호출 (스위치는 config.js)
 const USE_BACKEND = BACKEND.products;
@@ -11,7 +12,6 @@ const USD_TO_KRW = 1300; // DummyJSON 가격은 달러라서 화면에서 '원'�
 export const FURNITURE_CATEGORIES = ['furniture', 'home-decoration', 'lighting'];
 
 const dummyClient = axios.create({ baseURL: DUMMY_BASE });
-const backendClient = axios.create({ baseURL: '/api' });
 
 /*
  * 화면(UI)은 항상 아래 모양의 상품 객체만 사용한다.

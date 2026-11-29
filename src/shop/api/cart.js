@@ -1,4 +1,3 @@
-import axios from 'axios';
 import {
   readCart,
   writeCart,
@@ -8,6 +7,7 @@ import {
   writeOrders,
 } from './mockDb';
 import { USE_BACKEND, CURRENT_USER_ID } from '../config';
+import { apiClient } from './http';
 
 /*
  * 장바구니는 DB에 저장하지 않고 이 브라우저(localStorage)에만 저장한다. 
@@ -16,9 +16,8 @@ import { USE_BACKEND, CURRENT_USER_ID } from '../config';
  * 결제 방식은 config.js의 USE_BACKEND.checkout으로 전환한다.
  *   false : 브라우저 안에서만 처리 (잔액 차감 + 주문 생성을 흉내)
  *   true  : 백엔드 POST /api/orders로 주문 생성. 잔액 차감/부족 검사는 서버가 한다.
- *           잔액이 부족하면 서버가 400 + { "code": "INSUFFICIENT_BALANCE" }를 내려주기로 요청해 둠.
+ *           잔액이 부족하면 서버가 400 + { "code": "INSUFFICIENT_BALANCE" }를 내려준다.
  */
-const apiClient = axios.create({ baseURL: '/api' });
 
 /* ---------------- 장바구니 (항상 로컬) ---------------- */
 

@@ -7,7 +7,7 @@ const KEYS = {
 };
 
 export const DEFAULT_BALANCE = 100_000; // 설계서: 회원가입 시 가상 화폐 100,000원 지급
-export const DAILY_GRANT = 100_000; // 출석체크 1회 지급액 (임시값, 정책이 정해지면 수정)
+export const DAILY_GRANT = 100_000; // 출석체크 1회 지급액 (백엔드 정책과 동일: 100,000원)
 
 function read(key, fallback) {
   try {
