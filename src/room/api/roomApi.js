@@ -3,16 +3,16 @@ const USER_ID = 1
 const model = (file) => `${import.meta.env.BASE_URL}models/${file}.glb`
 
 const MOCK_ITEMS = [
-  { id: 'bed', name: '1인용 침대', kind: 'floor', surface: true, w: 2, d: 4, height: 0.55, color: '#f3efe6' },
-  { id: 'desk', name: '원목 책상', kind: 'floor', surface: true, w: 3, d: 1, height: 0.75, color: '#d9c4a3' },
-  { id: 'frame', name: '액자', kind: 'wall', w: 2, h: 1, color: '#ffffff' },
-  { id: 'chair', name: '사무용 의자', kind: 'floor', w: 1, d: 1, height: 0.9, color: '#9aa3ad' },
-  { id: 'shelf', name: '3단 책장', kind: 'floor', w: 2, d: 1, height: 1.8, color: '#e8e2d6' },
-  { id: 'wall-shelf', name: '벽 선반', kind: 'wall', w: 3, h: 1, color: '#d9c4a3' },
-  { id: 'sofa', name: '2인용 소파', kind: 'floor', w: 3, d: 1, height: 0.8, color: '#b8c4d6' },
-  { id: 'clock', name: '벽시계', kind: 'wall', w: 1, h: 1, color: '#ffffff' },
-  { id: 'rug', name: '러그', kind: 'floor', w: 3, d: 2, height: 0.04, color: '#e9d8c4' },
-  { id: 'lamp', name: '스탠드 조명', kind: 'floor', w: 1, d: 1, height: 1.6, color: '#f1e3b8' },
+  { id: 'bed', name: '1인용 침대', kind: 'floor', surface: true, w: 2, d: 4, height: 0.55, color: '#f3efe6', model: model('bed') },
+  { id: 'desk', name: '원목 책상', kind: 'floor', surface: true, w: 3, d: 1, height: 0.75, color: '#d9c4a3', model: model('desk') },
+  { id: 'frame', name: '액자', kind: 'wall', w: 2, h: 1, color: '#ffffff', model: model('frame') },
+  { id: 'chair', name: '사무용 의자', kind: 'floor', w: 1, d: 1, height: 0.9, color: '#9aa3ad', model: model('chair') },
+  { id: 'shelf', name: '3단 책장', kind: 'floor', w: 2, d: 1, height: 1.8, color: '#e8e2d6', model: model('shelf') },
+  { id: 'wall-shelf', name: '벽 선반', kind: 'wall', w: 3, h: 1, color: '#d9c4a3', model: model('wall-shelf') },
+  { id: 'sofa', name: '2인용 소파', kind: 'floor', w: 3, d: 1, height: 0.8, color: '#b8c4d6', model: model('sofa') },
+  { id: 'clock', name: '벽시계', kind: 'wall', w: 1, h: 1, color: '#ffffff', model: model('clock') },
+  { id: 'rug', name: '러그', kind: 'floor', w: 3, d: 2, height: 0.04, color: '#e9d8c4', model: model('rug') },
+  { id: 'lamp', name: '스탠드 조명', kind: 'floor', w: 1, d: 1, height: 1.6, color: '#f1e3b8', model: model('lamp') },
   { id: 'switch2', name: '닌텐도 스위치 2', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#e60012', model: model('switch2-box') },
   { id: 'gucci-shoes', name: '구찌 신발', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#f2efe8', model: model('gucci-shoes') },
   { id: 'jordan1-dior', name: '에어 조던 1 로우 디올', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#d9dde3', model: model('jordan1-dior') },
@@ -22,6 +22,11 @@ const MOCK_ITEMS = [
   { id: 'gucci-bag', name: '구찌 가방', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#8a6a4a', model: model('gucci-bag') },
   { id: 'tforce-ram', name: 'T-FORCE DELTA 램', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#2b2b2b', model: model('tforce-ram') },
   { id: 'rtx5070', name: 'RTX 5070 그래픽카드', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#3d3d3d', model: model('rtx5070') },
+  { id: 'ps5', name: '플레이스테이션 5', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#f2f2f2', model: model('ps5') },
+  { id: 'dualsense', name: '듀얼센스', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#f2f2f2', model: model('dualsense') },
+  { id: 'rolex', name: '롤렉스 데이저스트 26', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#c9a46a', model: model('rolex') },
+  { id: 'iphone-duo', name: '아이폰 듀오', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#e8e8e8', model: model('iphone-duo') },
+  { id: 'chanel-n19', name: '샤넬 N°19 오 드 퍼퓸', kind: 'floor', stackable: true, w: 1, d: 1, height: 1, color: '#b9b04a', model: model('chanel-n19') },
 ]
 
 const MOCK_PLACEMENTS = {
