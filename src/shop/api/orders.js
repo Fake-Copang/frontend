@@ -1,5 +1,5 @@
 import { readOrders } from './mockDb';
-import { USE_BACKEND, CURRENT_USER_ID } from '../config';
+import { USE_BACKEND, userParams } from '../config';
 import { getDeliveryStatus } from '../lib/orderUtils';
 import { apiClient } from './http';
 
@@ -7,7 +7,7 @@ import { apiClient } from './http';
 
 // 백엔드: GET /api/orders?userId=1 (배송 상태는 서버가 자동으로 ORDERED → SHIPPING → DELIVERED로 바꿈)
 async function realFetchOrders() {
-  const { data } = await apiClient.get('/orders', { params: { userId: CURRENT_USER_ID } });
+  const { data } = await apiClient.get('/orders', { params: userParams() });
   return data;
 }
 

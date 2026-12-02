@@ -24,6 +24,7 @@ function write(key, value) {
 
 export const readCart = () => read(KEYS.cart, []);
 export const writeCart = (items) => write(KEYS.cart, items);
+export const clearCart = () => localStorage.removeItem(KEYS.cart); // 로그아웃·세션 만료 때 이전 사용자의 장바구니를 비움
 
 export const readBalance = () => read(KEYS.balance, DEFAULT_BALANCE);
 export const writeBalance = (value) => write(KEYS.balance, value);

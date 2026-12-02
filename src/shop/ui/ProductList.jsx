@@ -48,7 +48,7 @@ export default function ProductList() {
         <div className="shop__brand">Fake Coupang</div>
 
         <div className="shop__sidebar-head">
-          <h2>가구 · 인테리어</h2>
+          <h2>상품 목록</h2>
           <span className="shop__count">{filteredProducts.length}개</span>
         </div>
 

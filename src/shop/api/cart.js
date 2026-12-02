@@ -6,7 +6,7 @@ import {
   readOrders,
   writeOrders,
 } from './mockDb';
-import { USE_BACKEND, CURRENT_USER_ID } from '../config';
+import { USE_BACKEND, CURRENT_USER_ID, userBody } from '../config';
 import { apiClient } from './http';
 
 /*
@@ -102,11 +102,11 @@ async function mockCheckout(cartItemIds) {
   return order;
 }
 
-// 백엔드 주문 API: POST /api/orders  { userId, items: [{ productId, orderCount }] }
+// 백엔드 주문 API: POST /api/orders  { userId, items: [{ productId, orderCount }] } (세션 로그인 모드에서는 userId 없이)
 async function realCheckout(cartItemIds) {
   const targets = readCart().filter((item) => cartItemIds.includes(item.id));
   const { data } = await apiClient.post('/orders', {
-    userId: CURRENT_USER_ID,
+    ...userBody(),
     items: targets.map((item) => ({ productId: item.productId, orderCount: item.quantity })),
   });
   removeFromCart(cartItemIds); // 서버 주문이 성공한 뒤에만 장바구니에서 지움

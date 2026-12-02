@@ -18,8 +18,21 @@ export const USE_BACKEND = {
   wallet: USE_REAL, //   GET /api/wallet?userId=, POST /api/wallet/check-in?userId=
 };
 
-// 로그인이 아직 없어서 모든 요청에 이 사용자 id를 고정해서 보냄 (TODO: 로그인 연동 시 교체)
+/*
+ * 백엔드가 '세션 로그인 방식'(auth 브랜치: 세션 쿠키 + CSRF)일 때 켜는 스위치.
+ * 로그인 화면(auth)과 같은 환경변수 VITE_USE_AUTH_API=true 를 쓴다.
+ *   켜짐 → userId를 보내지 않고(서버가 세션으로 사용자를 구분), 쓰기 요청마다 CSRF 토큰을 붙인다.
+ *          세션이 풀리면(401) 로그인 화면으로 돌아간다.
+ *   꺼짐 → 지금 백엔드 main처럼 ?userId=1 로 요청한다.
+ */
+export const USE_SESSION = USE_REAL && import.meta.env.VITE_USE_AUTH_API === 'true';
+
+// 세션 로그인을 쓰기 전까지 모든 요청에 이 사용자 id를 고정해서 보냄
 export const CURRENT_USER_ID = 1;
+
+// 요청에 붙이는 사용자 정보 (세션 모드에서는 비움)
+export const userParams = () => (USE_SESSION ? undefined : { userId: CURRENT_USER_ID });
+export const userBody = () => (USE_SESSION ? {} : { userId: CURRENT_USER_ID });
 
 // 무료 충전 UI 표시 여부. 서버에 충전 API가 없다면 false로 
 export const SHOW_CHARGE = false;

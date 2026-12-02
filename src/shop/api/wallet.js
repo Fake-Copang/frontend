@@ -6,23 +6,23 @@ import {
   writeLastCheckIn,
   todayKey,
 } from './mockDb';
-import { USE_BACKEND, CURRENT_USER_ID } from '../config';
+import { USE_BACKEND, userParams } from '../config';
 import { apiClient } from './http';
 
 export { DAILY_GRANT };
 
-/* ---------------- 실제 API (백엔드 명세 기준, 로그인이 없어서 userId=1 고정) ---------------- */
+/* ---------------- 실제 API (userId는 세션 로그인 전까지만 보냄 → config.js의 USE_SESSION) ---------------- */
 
 // GET /api/wallet?userId=1 → { balance, checkedInToday }
 async function realFetchWallet() {
-  const { data } = await apiClient.get('/wallet', { params: { userId: CURRENT_USER_ID } });
+  const { data } = await apiClient.get('/wallet', { params: userParams() });
   return data;
 }
 
 // POST /api/wallet/check-in?userId=1 → { balance, checkedInToday }, 출석 보상 100,000원 (이미 받았으면 409)
 async function realCheckIn() {
   const { data } = await apiClient.post('/wallet/check-in', null, {
-    params: { userId: CURRENT_USER_ID },
+    params: userParams(),
   });
   return data;
 }
@@ -30,7 +30,7 @@ async function realCheckIn() {
 // 백엔드에 충전 API가 없어서 화면에서 숨겨 둠(config.js의 SHOW_CHARGE=false). 충전을 다시 쓰게 되면 경로/응답을 맞출 것.
 async function realChargeWallet(amount) {
   const { data } = await apiClient.post('/wallet/charge', { amount }, {
-    params: { userId: CURRENT_USER_ID },
+    params: userParams(),
   });
   return data;
 }
