@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { useOrders } from '../hooks/useOrders';
+import { useOrders, useDevDeliver } from '../hooks/useOrders';
+import { useAuthStore } from '../../auth/useAuthStore';
 import { useCountdown } from '../hooks/useCountdown';
 import { getArrivalAt, STATUS_LABEL } from '../lib/orderUtils';
 import './Orders.css';
@@ -13,9 +14,18 @@ function formatDate(iso) {
   });
 }
 
+function devErrorText(error) {
+  const status = error?.response?.status;
+  if (status === 403) return '개발자 계정만 사용할 수 있어요.';
+  if (status === 404) return '주문을 찾을 수 없어요.';
+  return '배송 처리에 실패했어요. 다시 시도해 주세요.';
+}
+
 function OrderCard({ order }) {
   const { hours, minutes, isArrived } = useCountdown(getArrivalAt(order));
   const delivered = order.status === 'DELIVERED';
+  const isDeveloper = useAuthStore((s) => s.user?.role === 'DEVELOPER');
+  const devDeliver = useDevDeliver();
 
   let etaText;
   if (delivered) etaText = '배송이 완료됐어요';
@@ -52,6 +62,19 @@ function OrderCard({ order }) {
         </p>
         <p className="order-card__total">총 {order.totalPrice.toLocaleString()}원</p>
       </footer>
+            {isDeveloper && !delivered && (
+        <div className="order-card__dev">
+          {devDeliver.isError && <p className="order-card__dev-error">{devErrorText(devDeliver.error)}</p>}
+          <button
+            type="button"
+            className="order-card__dev-btn"
+            disabled={devDeliver.isPending}
+            onClick={() => devDeliver.mutate(order.id)}
+          >
+            {devDeliver.isPending ? '처리 중...' : '바로 배송받기'}
+          </button>
+        </div>
+      )}
     </article>
   );
 }

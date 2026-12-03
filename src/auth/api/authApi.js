@@ -4,7 +4,7 @@ const API_URL = import.meta.env.VITE_API_URL
 const USE_API = Boolean(API_URL) && import.meta.env.VITE_USE_AUTH_API === 'true'
 const USERS_KEY = 'mock-auth-users-v2'
 const SESSION_KEY = 'mock-auth-session-v2'
-const SEED_USERS = [{ id: 1, email: 'test@test.com', password: 'test1234', nickname: '테스트' }]
+const SEED_USERS = [{ id: 1, email: 'test@test.com', password: 'test1234', nickname: '테스트', role: 'DEVELOPER' }]
 
 export const AUTH_MESSAGE = {
   USER_NOT_FOUND: '존재하지 않는 이메일입니다',
@@ -22,7 +22,7 @@ export class AuthError extends Error {
 }
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-const publicUser = ({ id, email, nickname }) => ({ id, email, nickname })
+const publicUser = ({ id, email, nickname, role = 'USER' }) => ({ id, email, nickname, role })
 
 function readJson(key, fallback) {
   try {
