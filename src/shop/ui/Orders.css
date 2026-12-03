@@ -123,3 +123,38 @@
   font-size: 15px;
   font-weight: 700;
 }
+.order-card__dev {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 10px 18px;
+  border-top: 1px dashed var(--line);
+}
+
+.order-card__dev-error {
+  margin: 0;
+  font-size: 12px;
+  color: #d0402b;
+}
+
+.order-card__dev-btn {
+  padding: 7px 14px;
+  border: 1px solid var(--blue);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--blue);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.order-card__dev-btn:hover:not(:disabled) {
+  background: #e8eefc;
+}
+
+.order-card__dev-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
