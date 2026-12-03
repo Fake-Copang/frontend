@@ -1,3 +1,5 @@
+import { getCsrf, resetCsrf } from '../../shop/api/http'
+
 const API_URL = import.meta.env.VITE_API_URL
 const USER_ID = 1
 const model = (file) => `${import.meta.env.BASE_URL}models/${file}.glb`
@@ -101,6 +103,18 @@ export async function fetchRoom() {
   return { ...data, items: data.items.map(normalizeItem) }
 }
 
+async function putPlacements(placements, version) {
+  const headers = { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' }
+  const csrf = await getCsrf()
+  if (csrf) headers[csrf.headerName] = csrf.token
+  return fetch(`${API_URL}/room/placements?userId=${USER_ID}`, {
+    method: 'PUT',
+    headers,
+    credentials: 'include',
+    body: JSON.stringify({ version, placements }),
+  })
+}
+
 export async function saveRoom(placements, version) {
   if (!API_URL) {
     await wait(400)
@@ -111,12 +125,11 @@ export async function saveRoom(placements, version) {
     mockVersion += 1
     return { version: mockVersion }
   }
-  const res = await fetch(`${API_URL}/room/placements?userId=${USER_ID}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
-    credentials: 'include',
-    body: JSON.stringify({ version, placements }),
-  })
+  let res = await putPlacements(placements, version)
+  if (res.status === 403) {
+    resetCsrf()
+    res = await putPlacements(placements, version)
+  }
   if (!res.ok) throw await toApiError(res, '배치를 저장하지 못했어요.')
   return res.json()
 }

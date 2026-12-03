@@ -1,3 +1,5 @@
+import { getCsrf, resetCsrf } from '../../shop/api/http'
+
 const API_URL = import.meta.env.VITE_API_URL
 const USE_API = Boolean(API_URL) && import.meta.env.VITE_USE_AUTH_API === 'true'
 const USERS_KEY = 'mock-auth-users-v2'
@@ -50,24 +52,42 @@ function codeFromStatus(status) {
   return 'UNKNOWN'
 }
 
-async function request(path, { method = 'GET', body } = {}) {
-  const res = await fetch(`${API_URL}${path}`, {
+async function send(path, method, body) {
+  const headers = { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' }
+  if (method !== 'GET') {
+    const csrf = await getCsrf()
+    if (csrf) headers[csrf.headerName] = csrf.token
+  }
+  return fetch(`${API_URL}${path}`, {
     method,
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   })
+}
+
+async function request(path, { method = 'GET', body } = {}) {
+  let res = await send(path, method, body)
+  if (res.status === 403 && method !== 'GET') {
+    resetCsrf()
+    res = await send(path, method, body)
+  }
   if (res.status === 204) return null
   const data = await res.json().catch(() => null)
   if (!res.ok) {
-    const code = data?.code ?? codeFromStatus(res.status)
+    const code = data?.code ?? (data ? codeFromStatus(res.status) : 'UNKNOWN')
     throw new AuthError(AUTH_MESSAGE[code] ?? data?.message ?? AUTH_MESSAGE.UNKNOWN, { status: res.status, code })
   }
   return data
 }
 
 export async function login(email, password) {
-  if (USE_API) return request('/auth/login', { method: 'POST', body: { email, password } })
+  if (USE_API) {
+    const user = await request('/auth/login', { method: 'POST', body: { email, password } })
+    resetCsrf()
+    return user
+  }
+
   await wait(300)
   const user = mockUsers().find((u) => sameEmail(u.email, email))
   if (!user) throw new AuthError(AUTH_MESSAGE.USER_NOT_FOUND, { status: 404, code: 'USER_NOT_FOUND' })
@@ -109,6 +129,7 @@ export async function fetchMe() {
 export async function logout() {
   if (USE_API) {
     await request('/auth/logout', { method: 'POST' })
+    resetCsrf()
     return
   }
   writeJson(SESSION_KEY, null)
