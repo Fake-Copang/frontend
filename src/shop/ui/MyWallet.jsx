@@ -83,7 +83,7 @@ export default function MyWallet() {
       {SHOW_CHARGE && (
       <section className="wallet-card">
         <h3>무료 충전</h3>
-        <p className="wallet-card__muted">실제 결제 없이 원하는 만큼 충전할 수 있어요.</p>
+        <p className="wallet-card__muted">원하는 만큼 충전할 수 있어요.</p>
         <div className="wallet-card__row">
           {CHARGE_OPTIONS.map((amount) => (
             <button

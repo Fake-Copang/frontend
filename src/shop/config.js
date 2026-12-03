@@ -35,4 +35,4 @@ export const userParams = () => (USE_SESSION ? undefined : { userId: CURRENT_USE
 export const userBody = () => (USE_SESSION ? {} : { userId: CURRENT_USER_ID });
 
 // 무료 충전 UI 표시 여부. 서버에 충전 API가 없다면 false로 
-export const SHOW_CHARGE = false;
+export const SHOW_CHARGE = true;
