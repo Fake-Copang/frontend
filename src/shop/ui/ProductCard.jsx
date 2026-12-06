@@ -1,7 +1,6 @@
 export default function ProductCard({ product, onAddToCart }) {
-  // 백엔드 데이터에 가로/세로 칸수가 있을 때만 '2×4칸' 칩을 보여줌
-  const sizeLabel =
-    product.sizeX && product.sizeY ? `${product.sizeX}×${product.sizeY}칸` : null;
+  // 방 화면과 같은 칸 수 표기 (예: 바닥 2×4칸, 벽 전용 2×1칸). 목록에서 찾은 상품에만 있다.
+  const sizeLabel = product.sizeLabel;
 
   return (
     <article className="product-card">

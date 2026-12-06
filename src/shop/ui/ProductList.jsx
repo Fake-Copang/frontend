@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useFurnitureProducts, useProductSearch } from '../hooks/useProducts';
-import { extractSubCategories } from '../api/products';
+import { extractCategories } from '../api/products';
 import { useAddToCart } from '../hooks/useCart';
 import ProductCard from './ProductCard';
 import './ProductList.css';
@@ -8,7 +8,7 @@ import './ProductList.css';
 export default function ProductList() {
   const [searchInput, setSearchInput] = useState('');
   const [query, setQuery] = useState('');
-  const [activeTag, setActiveTag] = useState(null); // null이면 '전체'
+  const [activeCategory, setActiveCategory] = useState(null); // null이면 '전체'
 
   const { mutate: addToCart } = useAddToCart();
   const allProducts = useFurnitureProducts();
@@ -18,16 +18,16 @@ export default function ProductList() {
   const isSearching = query.trim().length > 0;
   const baseList = isSearching ? searchResults.data : allProducts.data;
 
-  const subCategories = useMemo(
-    () => extractSubCategories(allProducts.data ?? []),
+  const categories = useMemo(
+    () => extractCategories(allProducts.data ?? []),
     [allProducts.data]
   );
 
   const filteredProducts = useMemo(() => {
     if (!baseList) return [];
-    if (!activeTag) return baseList;
-    return baseList.filter((p) => p.tags?.includes(activeTag));
-  }, [baseList, activeTag]);
+    if (!activeCategory) return baseList;
+    return baseList.filter((p) => p.category === activeCategory);
+  }, [baseList, activeCategory]);
 
   const isLoading = isSearching ? searchResults.isLoading : allProducts.isLoading;
   const isError = isSearching ? searchResults.isError : allProducts.isError;
@@ -35,7 +35,7 @@ export default function ProductList() {
   function handleSearchSubmit(e) {
     e.preventDefault();
     setQuery(searchInput);
-    setActiveTag(null);
+    setActiveCategory(null);
   }
 
   function handleAddToCart(product) {
@@ -57,28 +57,28 @@ export default function ProductList() {
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="상품 검색"
+            placeholder="상품명, 카테고리 검색"
           />
           <button type="submit">검색</button>
         </form>
 
-        {!isSearching && subCategories.length > 0 && (
-          <nav className="shop__chips" aria-label="세부 카테고리 필터">
+        {!isSearching && categories.length > 0 && (
+          <nav className="shop__chips" aria-label="카테고리 필터">
             <button
               type="button"
-              className={activeTag === null ? 'is-active' : ''}
-              onClick={() => setActiveTag(null)}
+              className={activeCategory === null ? 'is-active' : ''}
+              onClick={() => setActiveCategory(null)}
             >
               전체
             </button>
-            {subCategories.map((tag) => (
+            {categories.map((category) => (
               <button
-                key={tag}
+                key={category}
                 type="button"
-                className={activeTag === tag ? 'is-active' : ''}
-                onClick={() => setActiveTag(tag)}
+                className={activeCategory === category ? 'is-active' : ''}
+                onClick={() => setActiveCategory(category)}
               >
-                {tag}
+                {category}
               </button>
             ))}
           </nav>
