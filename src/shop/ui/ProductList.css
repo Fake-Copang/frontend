@@ -116,7 +116,21 @@
   line-height: 1.5;
   color: var(--muted);
 }
+.shop__dev-add {
+  padding: 9px;
+  border: 1px dashed var(--blue);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--blue);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
 
+.shop__dev-add:hover {
+  background: #eef2fc;
+}
 /* ---------- 오른쪽 상품 영역 (연회색 캔버스) ---------- */
 .shop__main {
   background: var(--canvas);

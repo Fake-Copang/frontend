@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  createDevProduct,
   fetchFurnitureProducts,
   fetchProductById,
   searchFurnitureProducts,
@@ -9,7 +10,7 @@ export function useFurnitureProducts() {
   return useQuery({
     queryKey: ['products', 'furniture'],
     queryFn: fetchFurnitureProducts,
-    staleTime: 5 * 60 * 1000, // 상품 목록은 자주 안 바뀌니 5분 캐시
+    staleTime: 5 * 60 * 1000,
   });
 }
 
@@ -26,5 +27,13 @@ export function useProductDetail(id) {
     queryKey: ['products', id],
     queryFn: () => fetchProductById(id),
     enabled: Boolean(id),
+  });
+}
+
+export function useCreateDevProduct() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: createDevProduct,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['products'] }),
   });
 }

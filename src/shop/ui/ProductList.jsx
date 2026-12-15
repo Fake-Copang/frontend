@@ -3,18 +3,22 @@ import { useFurnitureProducts, useProductSearch } from '../hooks/useProducts';
 import { extractCategories } from '../api/products';
 import { useAddToCart } from '../hooks/useCart';
 import ProductCard from './ProductCard';
+import DevProductModal from './DevProductModal';
+import { useAuthStore } from '../../auth/useAuthStore';
 import './ProductList.css';
 
 export default function ProductList() {
   const [searchInput, setSearchInput] = useState('');
   const [query, setQuery] = useState('');
-  const [activeCategory, setActiveCategory] = useState(null); // null이면 '전체'
+  const [activeCategory, setActiveCategory] = useState(null);
+
+  const [showDevModal, setShowDevModal] = useState(false);
+  const isDeveloper = useAuthStore((s) => s.user?.role === 'DEVELOPER');
 
   const { mutate: addToCart } = useAddToCart();
   const allProducts = useFurnitureProducts();
   const searchResults = useProductSearch(query);
 
-  // 검색어가 있으면 검색 결과를, 없으면 전체 목록을 기준으로 사용
   const isSearching = query.trim().length > 0;
   const baseList = isSearching ? searchResults.data : allProducts.data;
 
@@ -85,6 +89,12 @@ export default function ProductList() {
         )}
 
         <p className="shop__hint">상품을 골라 장바구니에 담아보세요. 결제하면 내 방에 배치할 수 있어요.</p>
+
+        {isDeveloper && (
+          <button type="button" className="shop__dev-add" onClick={() => setShowDevModal(true)}>
+            + 상품 추가
+          </button>
+        )}
       </aside>
 
       <main className="shop__main">
@@ -100,6 +110,8 @@ export default function ProductList() {
           ))}
         </div>
       </main>
+
+      {showDevModal && <DevProductModal onClose={() => setShowDevModal(false)} />}
     </div>
   );
 }

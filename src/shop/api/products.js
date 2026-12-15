@@ -28,7 +28,36 @@ export async function fetchFurnitureProducts() {
     const { data } = await backendClient.get('/products');
     return data.map(fromBackend);
   }
-  return CATALOG.map((p) => ({ ...p }));
+    return [...CATALOG, ...readDevProducts().map(enrichFromCatalog)].map((p) => ({ ...p }));
+}
+
+const DEV_KEY = 'mock-dev-products';
+
+function readDevProducts() {
+  try {
+    return JSON.parse(localStorage.getItem(DEV_KEY)) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+export async function createDevProduct(body) {
+  if (USE_BACKEND) {
+    const { data } = await backendClient.post('/dev/products', body);
+    return data;
+  }
+  const list = readDevProducts();
+  const product = {
+    id: Date.now(),
+    name: body.name,
+    price: body.price,
+    imageUrl: body.imageUrl,
+    modelUrl: body.modelUrl,
+    category: body.category,
+    tags: body.tags,
+  };
+  localStorage.setItem(DEV_KEY, JSON.stringify([...list, product]));
+  return product;
 }
 
 export async function fetchProductById(id) {
@@ -36,7 +65,7 @@ export async function fetchProductById(id) {
     const { data } = await backendClient.get(`/products/${id}`);
     return fromBackend(data);
   }
-  const found = CATALOG.find((p) => String(p.id) === String(id));
+    const found = [...CATALOG, ...readDevProducts()].find((p) => String(p.id) === String(id));
   if (!found) throw new Error(`상품을 찾을 수 없어요: ${id}`);
   return { ...found };
 }
